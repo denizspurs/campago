@@ -172,13 +172,13 @@ export default function ReservationCalendar({
         endDate: e,
         customerName: customer
       });
-      if (res.status === "error") {
-        setMessage({ kind: "err", text: res.message });
-      } else {
+      if (res.status === "success") {
         setMessage({ kind: "ok", text: res.message });
         setStart(null);
         setEnd(null);
         setCustomer("");
+      } else if (res.status === "error") {
+        setMessage({ kind: "err", text: res.message });
       }
     });
   }
@@ -187,10 +187,10 @@ export default function ReservationCalendar({
     setMessage(null);
     startTx(async () => {
       const res = await deleteReservation(id);
-      if (res.status === "error") {
-        setMessage({ kind: "err", text: res.message });
-      } else {
+      if (res.status === "success") {
         setMessage({ kind: "ok", text: res.message });
+      } else if (res.status === "error") {
+        setMessage({ kind: "err", text: res.message });
       }
     });
   }

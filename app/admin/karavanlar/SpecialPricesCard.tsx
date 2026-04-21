@@ -84,11 +84,8 @@ export default function SpecialPricesCard({ initialRows, defaultPrice }: Props) 
 
     start(async () => {
       const res = await createSpecialPrice(payload);
-      if (res.status === "error") {
-        setMessage({ kind: "err", text: res.message });
-      } else {
+      if (res.status === "success") {
         setMessage({ kind: "ok", text: res.message });
-        // Optimistik ekleme — sayfa revalidate olana kadar hemen görünsün.
         setRows((prev) =>
           [
             ...prev,
@@ -103,6 +100,8 @@ export default function SpecialPricesCard({ initialRows, defaultPrice }: Props) 
           ].sort((a, b) => a.start_date.localeCompare(b.start_date))
         );
         reset();
+      } else if (res.status === "error") {
+        setMessage({ kind: "err", text: res.message });
       }
     });
   }
@@ -112,11 +111,11 @@ export default function SpecialPricesCard({ initialRows, defaultPrice }: Props) 
     setMessage(null);
     start(async () => {
       const res = await deleteSpecialPrice(id);
-      if (res.status === "error") {
-        setMessage({ kind: "err", text: res.message });
-      } else {
+      if (res.status === "success") {
         setRows((prev) => prev.filter((r) => r.id !== id));
         setMessage({ kind: "ok", text: res.message });
+      } else if (res.status === "error") {
+        setMessage({ kind: "err", text: res.message });
       }
     });
   }

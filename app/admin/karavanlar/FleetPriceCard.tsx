@@ -28,11 +28,11 @@ export default function FleetPriceCard({ currentPrice, totalUnits }: Props) {
     }
     start(async () => {
       const res = await updateFleetPrice(n);
-      if (res.status === "error") {
-        setMessage({ kind: "err", text: res.message });
-      } else {
+      if (res.status === "success") {
         setDisplayPrice(n);
         setMessage({ kind: "ok", text: res.message });
+      } else if (res.status === "error") {
+        setMessage({ kind: "err", text: res.message });
       }
     });
   }

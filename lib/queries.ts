@@ -123,6 +123,7 @@ export async function getFleetInfo(): Promise<FleetInfo | null> {
     );
   } else {
     for (const r of (reservationsRes.data as Reservation[]) ?? []) {
+      if (!r.caravan_id) continue;
       const bucket = perUnit[r.caravan_id];
       if (!bucket) continue;
       const start = new Date(r.start_date + "T00:00:00");

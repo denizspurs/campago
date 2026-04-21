@@ -112,11 +112,11 @@ export default function MonthlyPricingCard({
     }
     start(async () => {
       const res = await saveMonthlyPrices(year, payload);
-      if (res.status === "error") {
-        setMessage({ kind: "err", text: res.message });
-      } else {
+      if (res.status === "success") {
         setMessage({ kind: "ok", text: res.message });
         setInitial({ ...values });
+      } else if (res.status === "error") {
+        setMessage({ kind: "err", text: res.message });
       }
     });
   }
