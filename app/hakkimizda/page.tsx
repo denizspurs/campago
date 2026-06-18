@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { getWhatsAppUrl } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Hakkımızda",
@@ -12,11 +13,9 @@ const ABOUT_IMAGE = SUPABASE_URL
   ? `${SUPABASE_URL}/storage/v1/object/public/photos/38.jpeg`
   : "";
 
-const WHATSAPP_NUMBER =
-  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "") || "905555555555";
-const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+const WHATSAPP_URL = getWhatsAppUrl(
   "Merhaba Campago, karavanınız hakkında bilgi almak istiyorum."
-)}`;
+);
 
 type ValueTone = "sand" | "brand" | "sky";
 

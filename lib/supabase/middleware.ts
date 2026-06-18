@@ -3,13 +3,37 @@ import { NextResponse, type NextRequest } from "next/server";
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions };
 
+function adminLoginRedirect(request: NextRequest, pathname: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = "/admin/giris";
+  url.searchParams.set("redirect", pathname);
+  return NextResponse.redirect(url);
+}
+
+/** Supabase yokken veya hata verirken admin dışı sayfalar açık kalsın. */
+function passthrough(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/admin") && pathname !== "/admin/giris") {
+    return adminLoginRedirect(request, pathname);
+  }
+  return NextResponse.next({ request });
+}
+
 export async function updateSession(request: NextRequest) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    console.error(
+      "[middleware] NEXT_PUBLIC_SUPABASE_URL veya ANON_KEY eksik — Vercel Environment Variables kontrol et."
+    );
+    return passthrough(request);
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
+  try {
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -24,30 +48,28 @@ export async function updateSession(request: NextRequest) {
           );
         }
       }
+    });
+
+    const {
+      data: { user }
+    } = await supabase.auth.getUser();
+
+    const { pathname } = request.nextUrl;
+
+    if (pathname.startsWith("/admin") && pathname !== "/admin/giris" && !user) {
+      return adminLoginRedirect(request, pathname);
     }
-  );
 
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
+    if (pathname === "/admin/giris" && user) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/admin";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
 
-  const { pathname } = request.nextUrl;
-
-  // Admin alanını koru
-  if (pathname.startsWith("/admin") && pathname !== "/admin/giris" && !user) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/admin/giris";
-    url.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(url);
+    return supabaseResponse;
+  } catch (error) {
+    console.error("[middleware/supabase]", error);
+    return passthrough(request);
   }
-
-  // Giriş olmuş kullanıcı giriş sayfasına gelirse panele at
-  if (pathname === "/admin/giris" && user) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/admin";
-    url.search = "";
-    return NextResponse.redirect(url);
-  }
-
-  return supabaseResponse;
 }

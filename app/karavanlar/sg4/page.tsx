@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFleetInfo } from "@/lib/queries";
+import { getWhatsAppNumber } from "@/lib/contact";
 import CaravanDetail from "./CaravanDetail";
 
 export const revalidate = 60;
@@ -19,8 +20,7 @@ export default async function SG4Page() {
   const info = await getFleetInfo();
   if (!info) notFound();
 
-  const whatsappNumber =
-    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "905555555555";
+  const whatsappNumber = getWhatsAppNumber();
 
   return (
     <CaravanDetail

@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { faqs } from "@/lib/data";
+import { getWhatsAppUrl } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Sıkça Sorulan Sorular",
   description: "Karavan kiralama hakkında en çok sorulan sorular ve cevapları."
 };
 
-const WHATSAPP_NUMBER =
-  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "") || "905555555555";
-const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+const WHATSAPP_URL = getWhatsAppUrl(
   "Merhaba Campago, SSS'de cevabını bulamadığım bir sorum var."
-)}`;
+);
 
 export default function SssPage() {
   return (

@@ -1,9 +1,10 @@
+import { getWhatsAppUrl } from "@/lib/contact";
+
 const DEFAULT_MESSAGE =
   "Merhaba, karavan kiralama hakkında bilgi almak istiyorum.";
 
 export default function WhatsAppButton() {
-  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "905555555555";
-  const href = `https://wa.me/${number}?text=${encodeURIComponent(DEFAULT_MESSAGE)}`;
+  const href = getWhatsAppUrl(DEFAULT_MESSAGE);
 
   return (
     <a

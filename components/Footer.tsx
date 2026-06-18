@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { formatPhoneDisplay, getWhatsAppUrl } from "@/lib/contact";
 
 export default function Footer() {
+  const phone = formatPhoneDisplay();
+  const whatsappUrl = getWhatsAppUrl("Merhaba, Campago hakkında bilgi almak istiyorum.");
   return (
     <footer className="mt-16 border-t border-brand-100 bg-brand-900 text-brand-50 dark:border-brand-800 dark:bg-brand-950">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
@@ -43,7 +46,11 @@ export default function Footer() {
           </h3>
           <ul className="mt-4 space-y-2 text-sm text-brand-100/90">
             <li>📍 İstanbul, Türkiye, Başakşehir</li>
-            <li>📞 +90 506 026 4160</li>
+            <li>
+              <a href={whatsappUrl} className="hover:text-white" target="_blank" rel="noopener noreferrer">
+                📞 {phone}
+              </a>
+            </li>
             <li>✉️ iletisim@campago.net.tr</li>
           </ul>
         </div>

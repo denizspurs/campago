@@ -3,12 +3,11 @@ import Hero from "@/components/Hero";
 import FleetSection from "@/components/FleetSection";
 import Testimonials from "@/components/Testimonials";
 import BlogSection from "@/components/BlogSection";
+import { getWhatsAppUrl } from "@/lib/contact";
 
-const WHATSAPP_NUMBER =
-  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.replace(/\D/g, "") || "905555555555";
-const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+const WHATSAPP_URL = getWhatsAppUrl(
   "Merhaba Campago, SG4 karavan hakkında bilgi almak istiyorum."
-)}`;
+);
 
 type FeatureTone = "sand" | "brand" | "sky" | "rose";
 

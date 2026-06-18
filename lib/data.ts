@@ -1,34 +1,26 @@
 export const faqs = [
   {
-    q: "Karavan kiralamak için ehliyet şartı nedir?",
-    a: "Modellerimizin büyük çoğunluğu B sınıfı ehliyetle sürülebilir. 3.5 tonun üzerindeki modellerimiz için C1 ehliyeti gereklidir. Rezervasyon sırasında size uygun modeli öneriyoruz."
+    q: "Yaz sezonunda minimum kiralama süresi ne kadar?",
+    a: "Yaz sezonunda minimum kiralama süresi 5 ile 7 gün arasındadır. Dönem yoğunluğuna göre net süreyi rezervasyon öncesinde birlikte netleştiriyoruz."
   },
   {
-    q: "Minimum kiralama süresi nedir?",
-    a: "Sezon içinde minimum kiralama süresi 3 gündür. Sezon dışında hafta sonu (2 gün) kiralamalar da mümkündür."
+    q: "Ehliyet şartı nedir?",
+    a: "Araçlarımız 3,5 ton altı olduğu için B sınıfı ehliyet yeterlidir. Ek sürücü belgesi veya özel ehliyet gerekmez."
   },
   {
-    q: "Depozito alıyor musunuz?",
-    a: "Evet, modele göre 10.000 TL ile 25.000 TL arasında değişen iade edilebilir depozito alınır. Teslimde araç kontrolünden sonra aynı gün iade edilir."
+    q: "Karavan kaç kişilik?",
+    a: "Konforlu kullanım için 3 yetişkin + 1 çocuk veya 2 yetişkin + 2 çocuk kapasitesi öneriyoruz. Kişi sayınıza göre uygun düzeni birlikte planlayabiliriz."
+  },
+  {
+    q: "Günlük kilometre sınırı nedir?",
+    a: "Günlük 300 km sınırı uygulanmaktadır. Ek kilometre kullanımı için rezervasyon sırasında bilgi alabilirsiniz."
   },
   {
     q: "Karavanı nereden teslim alıyoruz?",
-    a: "Teslim noktamız İstanbul Başakşehir'deki ofisimizdir. Şu anda yalnızca İstanbul içinden hizmet veriyoruz; İstanbul içi noktalara istek üzerine ek ücretle teslimat düzenleyebiliyoruz."
+    a: "Teslim noktamız İstanbul Başakşehir'deki ofisimizdir. Teslim ve buluşma detayları için WhatsApp veya telefon üzerinden bize ulaşmanızı öneririz; size en uygun planı birlikte oluştururuz."
   },
   {
-    q: "Karavanda evcil hayvan kabul ediyor musunuz?",
-    a: "Evet, küçük ve orta boy evcil hayvanlar ek temizlik ücreti karşılığında kabul edilmektedir. Rezervasyon sırasında bildirmeniz yeterlidir."
-  },
-  {
-    q: "Yol yardım ve sigorta dahil mi?",
-    a: "Tüm kiralamalar kasko, trafik sigortası ve 7/24 yol yardım hizmetini içerir. Ek olarak mini hasar muafiyet paketimiz de mevcuttur."
-  },
-  {
-    q: "İptal politikanız nasıl?",
-    a: "Teslim tarihine 14 gün kala tam iade, 7 güne kadar %50 iade uygulanır. 7 günden az sürelerde iade yapılmamaktadır."
-  },
-  {
-    q: "Yakıt dahil mi?",
-    a: "Araçlar dolu depo teslim edilir ve dolu depo teslim alınır. Yakıt kiracıya aittir."
+    q: "Evcil hayvan kabul ediyor musunuz?",
+    a: "Küçük ırk köpekler kabul edilmektedir. Kedi kabul edilmemektedir. Evcil hayvanınızla gelecekseniz rezervasyon sırasında mutlaka bildirmenizi rica ederiz."
   }
 ];
