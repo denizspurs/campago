@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { describeDbError, requireAdmin } from "@/lib/supabase/admin-auth";
+import { ROAD_STORIES_SETTING_KEY } from "@/lib/site-settings";
 
 export type BlogFormState =
   | { status: "idle" }
@@ -76,4 +77,35 @@ export async function deleteBlog(id: string): Promise<BlogFormState> {
 
   revalidateAll();
   return { status: "success", message: "Blog yazısı silindi." };
+}
+
+export async function setRoadStoriesSectionEnabled(
+  enabled: boolean
+): Promise<BlogFormState> {
+  const auth = await requireAdmin();
+  if (!auth.ok) {
+    return { status: "error", message: "Oturum bulunamadı. Lütfen yeniden giriş yap." };
+  }
+
+  const { error } = await auth.supabase.from("site_settings").upsert(
+    {
+      key: ROAD_STORIES_SETTING_KEY,
+      value: enabled,
+      updated_at: new Date().toISOString()
+    },
+    { onConflict: "key" }
+  );
+
+  if (error) {
+    console.error("[setRoadStoriesSectionEnabled]", error);
+    return { status: "error", message: describeDbError(error) };
+  }
+
+  revalidateAll();
+  return {
+    status: "success",
+    message: enabled
+      ? "Yol Hikayeleri bölümü ana sayfada gösteriliyor."
+      : "Yol Hikayeleri bölümü ana sayfadan gizlendi."
+  };
 }

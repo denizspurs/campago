@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getBlogs } from "@/lib/queries";
+import { getBlogs, getRoadStoriesSectionEnabled } from "@/lib/queries";
 import BlogForm from "./BlogForm";
 import DeleteBlogButton from "./DeleteBlogButton";
+import RoadStoriesSectionCard from "./RoadStoriesSectionCard";
 
 export const metadata = {
   title: "Blog Yönetimi"
@@ -17,7 +18,10 @@ const DATE_FMT = new Intl.DateTimeFormat("tr-TR", {
 });
 
 export default async function BlogYonetimPage() {
-  const posts = await getBlogs();
+  const [posts, roadStoriesEnabled] = await Promise.all([
+    getBlogs(),
+    getRoadStoriesSectionEnabled()
+  ]);
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -41,6 +45,10 @@ export default async function BlogYonetimPage() {
         <span className="self-start rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
           🟢 Canlı Supabase
         </span>
+      </div>
+
+      <div className="mt-8">
+        <RoadStoriesSectionCard initialEnabled={roadStoriesEnabled} />
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-5">

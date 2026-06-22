@@ -48,7 +48,7 @@ function AdminGirisForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="mt-1.5 w-full rounded-lg border border-brand-200 bg-white px-4 py-2.5 text-sm text-brand-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
-          placeholder="admin@karavankacamak.com"
+          placeholder="admin@campago.net.tr"
         />
       </div>
 

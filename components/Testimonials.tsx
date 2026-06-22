@@ -1,6 +1,8 @@
 import { getTestimonials } from "@/lib/queries";
 import type { Testimonial } from "@/lib/types";
 
+const DISPLAY_COUNT = 5;
+
 const AVATAR_COLORS = [
   "bg-brand-500",
   "bg-brand-600",
@@ -40,9 +42,7 @@ function Card({ t }: { t: Testimonial }) {
   const color = AVATAR_COLORS[hashIndex(t.name, AVATAR_COLORS.length)];
 
   return (
-    <article
-      className="testimonial-glow flex h-[280px] w-[340px] shrink-0 flex-col justify-between rounded-2xl border border-brand-100 bg-white p-6 transition-shadow duration-500 dark:border-brand-700/40 dark:bg-brand-800/80 sm:w-[380px]"
-    >
+    <article className="testimonial-glow flex h-full min-h-[260px] flex-col justify-between rounded-2xl border border-brand-100 bg-white p-6 transition-shadow duration-300 dark:border-brand-700/40 dark:bg-brand-800/80">
       <div>
         <div className="flex items-center justify-between">
           <Stars count={t.rating} />
@@ -53,14 +53,14 @@ function Card({ t }: { t: Testimonial }) {
             &ldquo;
           </span>
         </div>
-        <p className="line-clamp-5 mt-3 text-sm leading-relaxed text-brand-800/90 dark:text-brand-100/90">
+        <p className="mt-3 line-clamp-5 text-sm leading-relaxed text-brand-800/90 dark:text-brand-100/90">
           {t.comment}
         </p>
       </div>
 
       <div className="mt-4 flex items-center gap-3 border-t border-brand-100 pt-4 dark:border-brand-700/50">
         <div
-          className={`grid h-11 w-11 place-items-center rounded-full text-sm font-bold text-white ${color}`}
+          className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold text-white ${color}`}
           aria-hidden="true"
         >
           {initials}
@@ -81,15 +81,12 @@ function Card({ t }: { t: Testimonial }) {
 }
 
 export default async function Testimonials() {
-  const items = await getTestimonials();
+  const items = await getTestimonials(DISPLAY_COUNT);
 
   if (items.length === 0) return null;
 
-  const loop =
-    items.length < 4 ? [...items, ...items, ...items] : [...items, ...items];
-
   return (
-    <section className="overflow-hidden bg-white py-16 dark:bg-brand-900 sm:py-20">
+    <section className="bg-white py-16 dark:bg-brand-900 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-10 flex flex-col items-center text-center">
           <p className="text-sm font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-300">
@@ -103,16 +100,14 @@ export default async function Testimonials() {
             çıkanların kendi sözleriyle hikayeleri.
           </p>
         </div>
-      </div>
 
-      <div className="marquee-mask relative">
         <div
-          className="marquee-track flex gap-5 py-4 sm:gap-6"
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
           role="list"
           aria-label="Müşteri yorumları"
         >
-          {loop.map((t, i) => (
-            <div key={`${t.id}-${i}`} role="listitem">
+          {items.map((t) => (
+            <div key={t.id} role="listitem" className="h-full">
               <Card t={t} />
             </div>
           ))}

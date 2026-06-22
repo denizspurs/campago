@@ -63,35 +63,6 @@
     animation: lb-zoom 220ms ease-out;
   }
 
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-50%); }
-  }
-  /* Eski süre 45s idi; %30 yavaşlatıldı (45 / 0.7 ≈ 64s). */
-  .marquee-track {
-    width: max-content;
-    animation: marquee 64s linear infinite;
-  }
-  .marquee-track:hover {
-    animation-play-state: paused;
-  }
-  .marquee-mask {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      #000 6%,
-      #000 94%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      #000 6%,
-      #000 94%,
-      transparent 100%
-    );
-  }
-
   /* Testimonial kartları için belirgin, renkli "glow" çerçevesi.
      Dark mode'da biraz daha yeşile kaçan bir parıltı. */
   .testimonial-glow {

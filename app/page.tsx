@@ -4,6 +4,7 @@ import FleetSection from "@/components/FleetSection";
 import Testimonials from "@/components/Testimonials";
 import BlogSection from "@/components/BlogSection";
 import { getWhatsAppUrl } from "@/lib/contact";
+import { getRoadStoriesSectionEnabled } from "@/lib/queries";
 
 const WHATSAPP_URL = getWhatsAppUrl(
   "Merhaba Campago, SG4 karavan hakkında bilgi almak istiyorum."
@@ -147,7 +148,9 @@ const FEATURE_TONE_MAP: Record<
   }
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const roadStoriesEnabled = await getRoadStoriesSectionEnabled();
+
   return (
     <>
       <Hero />
@@ -156,7 +159,7 @@ export default function HomePage() {
 
       <Testimonials />
 
-      <BlogSection />
+      {roadStoriesEnabled && <BlogSection />}
 
       {/* =============== NEDEN BİZ? =============== */}
       <section className="relative isolate overflow-hidden bg-white py-16 dark:bg-brand-900 sm:py-20">

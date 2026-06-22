@@ -10,6 +10,7 @@ import type {
   SpecialPriceRange,
   Testimonial
 } from "@/lib/types";
+import { ROAD_STORIES_SETTING_KEY } from "@/lib/site-settings";
 
 export type FleetInfo = {
   /** Müşteriye gösterilen tek ürün — ilk (en eski) kayıttan türetilir */
@@ -258,6 +259,25 @@ export async function getReservationsForCaravan(
   return (data as Reservation[]) ?? [];
 }
 
+/** Ana sayfadaki "Yol Hikayeleri" bölümü açık mı? Tablo yoksa veya kayıt yoksa kapalı. */
+export async function getRoadStoriesSectionEnabled(): Promise<boolean> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", ROAD_STORIES_SETTING_KEY)
+    .maybeSingle();
+
+  if (error) {
+    if (error.code !== "42P01") {
+      console.error("[getRoadStoriesSectionEnabled]", error.message);
+    }
+    return false;
+  }
+
+  return data?.value === true;
+}
+
 export async function getBlogs(limit?: number): Promise<Blog[]> {
   const supabase = createClient();
   let query = supabase
@@ -275,13 +295,16 @@ export async function getBlogs(limit?: number): Promise<Blog[]> {
   return (data as Blog[]) ?? [];
 }
 
-export async function getTestimonials(): Promise<Testimonial[]> {
+export async function getTestimonials(limit?: number): Promise<Testimonial[]> {
   const supabase = createClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("testimonials")
     .select("*")
     .order("created_at", { ascending: false });
 
+  if (limit) query = query.limit(limit);
+
+  const { data, error } = await query;
   if (error) {
     console.error("[getTestimonials]", error.message);
     return [];
