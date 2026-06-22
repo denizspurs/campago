@@ -73,7 +73,13 @@ export async function updateSession(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    if (pathname === "/admin/giris" && user) {
+    // Giriş yapmış ve yetkili kullanıcıyı panele yönlendir.
+    // Yetkisiz kullanıcıyı burada /admin'e gönderme — redirect döngüsü oluşur.
+    if (
+      pathname === "/admin/giris" &&
+      user &&
+      isAllowedAdminEmail(user.email)
+    ) {
       const url = request.nextUrl.clone();
       url.pathname = "/admin";
       url.search = "";

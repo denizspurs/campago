@@ -12,10 +12,9 @@ export function isAllowedAdminEmail(email: string | undefined): boolean {
   if (!email) return false;
 
   const allowlist = getAdminEmailAllowlist();
-  if (allowlist.length === 0) {
-    if (process.env.NODE_ENV === "production") return false;
-    return true;
-  }
+  // Allowlist boşsa: geriye uyumluluk — giriş yapmış her kullanıcı admin sayılır.
+  // Vercel'de ADMIN_EMAILS tanımlandığında kısıtlama devreye girer.
+  if (allowlist.length === 0) return true;
 
   return allowlist.includes(email.trim().toLowerCase());
 }

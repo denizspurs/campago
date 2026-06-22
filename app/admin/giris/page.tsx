@@ -11,15 +11,27 @@ function AdminGirisForm() {
   const router = useRouter();
   const params = useSearchParams();
   const redirectTo = safeRedirectPath(params.get("redirect"));
+  const forbidden = params.get("error") === "forbidden";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState<string | null>(
-    params.get("error") === "forbidden"
-      ? "Bu hesabın yönetim paneline erişim yetkisi yok."
+    forbidden
+      ? "Bu hesabın yönetim paneline erişim yetkisi yok. Farklı bir e-posta ile giriş yapın veya yöneticinizle iletişime geçin."
       : null
   );
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    setSigningOut(false);
+    setError(null);
+    router.replace("/admin/giris");
+    router.refresh();
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -75,8 +87,18 @@ function AdminGirisForm() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200">
           {error}
+          {forbidden && (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={signingOut}
+              className="mt-3 block w-full rounded-full border border-red-300 bg-white px-4 py-2 text-xs font-semibold text-red-800 transition hover:bg-red-50 disabled:opacity-60 dark:border-red-500/50 dark:bg-brand-900 dark:text-red-200"
+            >
+              {signingOut ? "Çıkış yapılıyor…" : "Bu hesaptan çıkış yap"}
+            </button>
+          )}
         </div>
       )}
 
