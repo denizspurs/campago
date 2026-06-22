@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { getMonthlyPrices } from "@/lib/queries";
-import { requireAdmin } from "@/lib/supabase/admin-auth";
+import { adminDeniedMessage, requireAdmin } from "@/lib/supabase/admin-auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const auth = await requireAdmin();
   if (!auth.ok) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { error: adminDeniedMessage(auth.reason) },
+      { status: auth.reason === "forbidden" ? 403 : 401 }
+    );
   }
 
   const { searchParams } = new URL(request.url);

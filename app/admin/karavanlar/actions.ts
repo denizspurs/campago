@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { describeDbError, requireAdmin } from "@/lib/supabase/admin-auth";
+import { adminDeniedMessage, describeDbError, requireAdmin } from "@/lib/supabase/admin-auth";
 
 export type AdminActionState =
   | { status: "idle" }
@@ -36,7 +36,7 @@ export async function saveMonthlyPrices(
   if (!auth.ok) {
     return {
       status: "error",
-      message: "Oturum bulunamadı. Lütfen yeniden giriş yap."
+      message: adminDeniedMessage(auth.reason)
     };
   }
   const { supabase } = auth;
@@ -95,7 +95,7 @@ function isValidISODate(s: string) {
 export async function updateFleetPrice(price: number): Promise<AdminActionState> {
   const auth = await requireAdmin();
   if (!auth.ok) {
-    return { status: "error", message: "Oturum bulunamadı. Lütfen yeniden giriş yap." };
+    return { status: "error", message: adminDeniedMessage(auth.reason) };
   }
 
   if (!Number.isFinite(price) || price <= 0) {
@@ -126,12 +126,12 @@ export async function blockCaravanDates(input: {
 }): Promise<AdminActionState> {
   const auth = await requireAdmin();
   if (!auth.ok) {
-    return { status: "error", message: "Oturum bulunamadı. Lütfen yeniden giriş yap." };
+    return { status: "error", message: adminDeniedMessage(auth.reason) };
   }
   const { supabase } = auth;
 
   const { caravanId, startDate, endDate } = input;
-  const customerName = (input.customerName ?? "").trim() || "Bloklu (Admin)";
+  const customerName = (input.customerName ?? "").trim() || "Takvim Blokajı";
 
   if (!caravanId || !isValidISODate(startDate) || !isValidISODate(endDate)) {
     return { status: "error", message: "Geçerli tarih aralığı seç." };
@@ -203,7 +203,7 @@ export async function createSpecialPrice(
   if (!auth.ok) {
     return {
       status: "error",
-      message: "Oturum bulunamadı. Lütfen yeniden giriş yap."
+      message: adminDeniedMessage(auth.reason)
     };
   }
   const { supabase } = auth;
@@ -251,7 +251,7 @@ export async function deleteSpecialPrice(
   if (!auth.ok) {
     return {
       status: "error",
-      message: "Oturum bulunamadı. Lütfen yeniden giriş yap."
+      message: adminDeniedMessage(auth.reason)
     };
   }
 
@@ -272,7 +272,7 @@ export async function deleteSpecialPrice(
 export async function deleteReservation(id: string): Promise<AdminActionState> {
   const auth = await requireAdmin();
   if (!auth.ok) {
-    return { status: "error", message: "Oturum bulunamadı. Lütfen yeniden giriş yap." };
+    return { status: "error", message: adminDeniedMessage(auth.reason) };
   }
 
   const { error } = await auth.supabase.from("reservations").delete().eq("id", id);

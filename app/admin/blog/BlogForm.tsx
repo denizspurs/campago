@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import PhotoUploader from "@/components/PhotoUploader";
+import { adminUi } from "@/lib/admin-ui";
 import { createBlog, type BlogFormState } from "./actions";
 
 const initialState: BlogFormState = { status: "idle" };
@@ -36,9 +37,9 @@ export default function BlogForm() {
     <form
       ref={formRef}
       action={formAction}
-      className="flex flex-col gap-4 rounded-2xl border border-brand-100 bg-white p-6 shadow-sm"
+      className={adminUi.formCard}
     >
-      <h2 className="text-lg font-semibold text-brand-900">Yeni Blog Yazısı</h2>
+      <h2 className={adminUi.heading}>Yeni Blog Yazısı</h2>
 
       <Field label="Başlık" name="title" required placeholder="Örn. Kapadokya'da üç gün…" />
 
@@ -99,7 +100,7 @@ export default function BlogForm() {
         <button
           type="reset"
           onClick={() => setResetKey((k) => k + 1)}
-          className="rounded-full border border-brand-200 bg-white px-5 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
+          className={adminUi.btnOutline}
         >
           Temizle
         </button>
@@ -127,11 +128,10 @@ function Field({
   as = "input",
   rows = 3
 }: FieldProps) {
-  const base =
-    "mt-1.5 w-full rounded-lg border border-brand-200 bg-white px-3 py-2.5 text-sm text-brand-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200";
+  const base = adminUi.input;
 
   return (
-    <label className="block text-sm font-medium text-brand-900">
+    <label className={adminUi.label}>
       <span>
         {label}
         {required && <span className="ml-0.5 text-red-600">*</span>}

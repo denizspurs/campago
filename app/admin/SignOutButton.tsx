@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
+import { adminUi } from "@/lib/admin-ui";
+
 export default function SignOutButton() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -21,7 +23,7 @@ export default function SignOutButton() {
       type="button"
       onClick={handleSignOut}
       disabled={loading}
-      className="self-start rounded-full border border-brand-200 bg-white px-5 py-2.5 text-sm font-semibold text-brand-700 shadow-sm transition hover:bg-brand-50 disabled:opacity-60"
+      className={`self-start disabled:opacity-60 ${adminUi.btnOutline}`}
     >
       {loading ? "Çıkış yapılıyor…" : "Çıkış Yap"}
     </button>

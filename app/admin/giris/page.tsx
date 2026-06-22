@@ -4,16 +4,22 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { safeRedirectPath } from "@/lib/safe-redirect";
+import { adminUi } from "@/lib/admin-ui";
 
 function AdminGirisForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const redirectTo = params.get("redirect") ?? "/admin";
+  const redirectTo = safeRedirectPath(params.get("redirect"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    params.get("error") === "forbidden"
+      ? "Bu hesabın yönetim paneline erişim yetkisi yok."
+      : null
+  );
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -37,7 +43,7 @@ function AdminGirisForm() {
   return (
     <form onSubmit={handleSubmit} className="mt-6 space-y-4">
       <div>
-        <label htmlFor="email" className="block text-sm font-medium text-brand-900">
+        <label htmlFor="email" className={adminUi.label}>
           E-posta
         </label>
         <input
@@ -47,13 +53,13 @@ function AdminGirisForm() {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="mt-1.5 w-full rounded-lg border border-brand-200 bg-white px-4 py-2.5 text-sm text-brand-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+          className={adminUi.input}
           placeholder="admin@campago.net.tr"
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-sm font-medium text-brand-900">
+        <label htmlFor="password" className={adminUi.label}>
           Şifre
         </label>
         <input
@@ -63,7 +69,7 @@ function AdminGirisForm() {
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="mt-1.5 w-full rounded-lg border border-brand-200 bg-white px-4 py-2.5 text-sm text-brand-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+          className={adminUi.input}
           placeholder="••••••••"
         />
       </div>
@@ -88,12 +94,12 @@ function AdminGirisForm() {
 export default function AdminGirisPage() {
   return (
     <section className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md flex-col justify-center px-4 py-12 sm:px-6">
-      <div className="rounded-2xl bg-white p-8 shadow-card ring-1 ring-brand-100">
-        <Link href="/" className="mb-6 inline-flex items-center gap-2 text-sm text-brand-700">
+      <div className="rounded-2xl bg-white p-8 shadow-card ring-1 ring-brand-100 dark:bg-brand-900 dark:ring-brand-700/50">
+        <Link href="/" className={`mb-6 inline-flex items-center gap-2 ${adminUi.backLink}`}>
           ← Siteye dön
         </Link>
-        <h1 className="text-2xl font-bold text-brand-900">Admin Girişi</h1>
-        <p className="mt-2 text-sm text-brand-800/80">
+        <h1 className="text-2xl font-bold text-brand-900 dark:text-white">Admin Girişi</h1>
+        <p className={`mt-2 ${adminUi.pageSubtitle}`}>
           Yönetim paneline erişmek için yetkili hesabınla giriş yap.
         </p>
 
@@ -101,7 +107,7 @@ export default function AdminGirisPage() {
           <AdminGirisForm />
         </Suspense>
 
-        <p className="mt-6 text-xs text-brand-700/70">
+        <p className={`mt-6 ${adminUi.bodyMuted}`}>
           Bu alan sadece yetkili personel içindir. Hesap işlemleri için yöneticinle iletişime geç.
         </p>
       </div>

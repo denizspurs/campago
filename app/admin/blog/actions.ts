@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { describeDbError, requireAdmin } from "@/lib/supabase/admin-auth";
+import { adminDeniedMessage, describeDbError, requireAdmin } from "@/lib/supabase/admin-auth";
 import { ROAD_STORIES_SETTING_KEY } from "@/lib/site-settings";
 
 export type BlogFormState =
@@ -30,7 +30,7 @@ export async function createBlog(
 ): Promise<BlogFormState> {
   const auth = await requireAdmin();
   if (!auth.ok) {
-    return { status: "error", message: "Oturum bulunamadı. Lütfen yeniden giriş yap." };
+    return { status: "error", message: adminDeniedMessage(auth.reason) };
   }
 
   const title = String(formData.get("title") ?? "").trim();
@@ -66,7 +66,7 @@ export async function createBlog(
 export async function deleteBlog(id: string): Promise<BlogFormState> {
   const auth = await requireAdmin();
   if (!auth.ok) {
-    return { status: "error", message: "Oturum bulunamadı. Lütfen yeniden giriş yap." };
+    return { status: "error", message: adminDeniedMessage(auth.reason) };
   }
 
   const { error } = await auth.supabase.from("blogs").delete().eq("id", id);
@@ -84,7 +84,7 @@ export async function setRoadStoriesSectionEnabled(
 ): Promise<BlogFormState> {
   const auth = await requireAdmin();
   if (!auth.ok) {
-    return { status: "error", message: "Oturum bulunamadı. Lütfen yeniden giriş yap." };
+    return { status: "error", message: adminDeniedMessage(auth.reason) };
   }
 
   const { error } = await auth.supabase.from("site_settings").upsert(

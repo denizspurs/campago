@@ -7,8 +7,6 @@ export const runtime = "nodejs";
 function isAuthorized(request: NextRequest): boolean {
   if (process.env.NODE_ENV !== "production") return true;
 
-  if (request.headers.get("x-vercel-cron") === "1") return true;
-
   const secret = process.env.CRON_SECRET;
   if (!secret) return false;
 

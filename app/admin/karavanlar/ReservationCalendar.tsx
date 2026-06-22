@@ -2,6 +2,8 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { blockCaravanDates, deleteReservation } from "./actions";
+import { adminUi } from "@/lib/admin-ui";
+import { presentReservation } from "@/lib/reservation-display";
 import type { Reservation } from "@/lib/types";
 
 type Props = {
@@ -200,13 +202,13 @@ export default function ReservationCalendar({
     start && end ? Math.max(1, daysBetween(start, end)) : start ? 1 : 0;
 
   return (
-    <div className="mt-4 rounded-2xl border border-brand-100 bg-brand-50/40 p-5">
+    <div className="mt-4 rounded-2xl border border-brand-100 bg-brand-50/40 p-5 dark:border-brand-700/50 dark:bg-brand-800/30">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h4 className="text-sm font-semibold text-brand-900">
+          <h4 className="text-sm font-semibold text-brand-900 dark:text-white">
             📅 Rezervasyon Takvimi
           </h4>
-          <p className="text-xs text-brand-600">
+          <p className="text-xs text-brand-600 dark:text-brand-300">
             {caravanName} için tarih aralığı seç, dolu olarak işaretle.
           </p>
         </div>
@@ -217,11 +219,11 @@ export default function ReservationCalendar({
               setCursor((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1))
             }
             aria-label="Önceki ay"
-            className="grid h-8 w-8 place-items-center rounded-full border border-brand-200 bg-white text-brand-700 hover:bg-brand-100"
+            className="grid h-8 w-8 place-items-center rounded-full border border-brand-200 bg-white text-brand-700 hover:bg-brand-100 dark:border-brand-700 dark:bg-brand-900 dark:text-brand-100 dark:hover:bg-brand-800"
           >
             ←
           </button>
-          <div className="min-w-[140px] text-center text-sm font-semibold text-brand-900">
+          <div className="min-w-[140px] text-center text-sm font-semibold text-brand-900 dark:text-white">
             {monthLabel}
           </div>
           <button
@@ -230,14 +232,14 @@ export default function ReservationCalendar({
               setCursor((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1))
             }
             aria-label="Sonraki ay"
-            className="grid h-8 w-8 place-items-center rounded-full border border-brand-200 bg-white text-brand-700 hover:bg-brand-100"
+            className="grid h-8 w-8 place-items-center rounded-full border border-brand-200 bg-white text-brand-700 hover:bg-brand-100 dark:border-brand-700 dark:bg-brand-900 dark:text-brand-100 dark:hover:bg-brand-800"
           >
             →
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wider text-brand-600">
+      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-300">
         {TR_WEEKDAYS.map((w) => (
           <div key={w} className="py-1">
             {w}
@@ -257,13 +259,17 @@ export default function ReservationCalendar({
 
           let cls =
             "relative h-10 rounded-lg text-sm transition select-none flex items-center justify-center ";
-          if (!inMonth) cls += " text-brand-300 ";
-          else cls += " text-brand-900 ";
+          if (!inMonth) cls += " text-brand-300 dark:text-brand-600 ";
+          else cls += " text-brand-900 dark:text-brand-50 ";
 
-          if (booked) cls += " bg-red-100 text-red-700 cursor-not-allowed ";
-          else if (past) cls += " text-brand-300 cursor-not-allowed ";
+          if (booked)
+            cls +=
+              " bg-red-100 text-red-700 cursor-not-allowed dark:bg-red-900/40 dark:text-red-200 ";
+          else if (past) cls += " text-brand-300 cursor-not-allowed dark:text-brand-600 ";
           else if (selected) cls += " bg-brand-600 text-white font-semibold shadow-card ";
-          else cls += " bg-white hover:bg-brand-100 cursor-pointer ";
+          else
+            cls +=
+              " bg-white hover:bg-brand-100 cursor-pointer dark:bg-brand-900 dark:hover:bg-brand-800 ";
 
           if (isToday && !selected) cls += " ring-2 ring-sand-400 ";
 
@@ -289,17 +295,17 @@ export default function ReservationCalendar({
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-brand-700">
-        <LegendSwatch className="bg-white ring-1 ring-brand-200" label="Boş" />
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-brand-700 dark:text-brand-200">
+        <LegendSwatch className="bg-white ring-1 ring-brand-200 dark:bg-brand-900 dark:ring-brand-700" label="Boş" />
         <LegendSwatch className="bg-brand-600" label="Seçili" />
         <LegendSwatch className="bg-red-100 ring-1 ring-red-300" label="Dolu" />
         <LegendSwatch className="ring-2 ring-sand-400" label="Bugün" />
       </div>
 
       {/* Rezervasyon formu */}
-      <div className="mt-5 flex flex-col gap-3 rounded-xl border border-brand-100 bg-white p-4">
+      <div className="mt-5 flex flex-col gap-3 rounded-xl border border-brand-100 bg-white p-4 dark:border-brand-700/50 dark:bg-brand-900/80">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-sm text-brand-800">
+          <div className="text-sm text-brand-800 dark:text-brand-100">
             {start ? (
               <>
                 <span className="font-semibold">
@@ -333,14 +339,14 @@ export default function ReservationCalendar({
         </div>
 
         <div className="flex flex-wrap items-end gap-3">
-          <label className="flex-1 text-xs font-medium text-brand-900">
-            <span>Müşteri adı (opsiyonel)</span>
+          <label className={`flex-1 ${adminUi.label}`}>
+            <span>Açıklama (isteğe bağlı)</span>
             <input
               type="text"
               value={customer}
               onChange={(e) => setCustomer(e.target.value)}
-              placeholder="Boş bırakılırsa 'Bloklu (Admin)'"
-              className="mt-1 w-full rounded-lg border border-brand-200 bg-white px-3 py-2 text-sm text-brand-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+              placeholder="Boş bırakılırsa: Takvim Blokajı"
+              className={adminUi.input}
             />
           </label>
 
@@ -359,8 +365,8 @@ export default function ReservationCalendar({
             role={message.kind === "err" ? "alert" : "status"}
             className={`rounded-lg border p-2.5 text-xs ${
               message.kind === "err"
-                ? "border-red-200 bg-red-50 text-red-700"
-                : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                ? "border-red-200 bg-red-50 text-red-700 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200"
+                : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-200"
             }`}
           >
             {message.text}
@@ -371,32 +377,47 @@ export default function ReservationCalendar({
       {/* Mevcut rezervasyonlar */}
       {reservations.length > 0 && (
         <div className="mt-5">
-          <h5 className="text-xs font-semibold uppercase tracking-wider text-brand-600">
-            Yaklaşan / Aktif Rezervasyonlar
+          <h5 className="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-300">
+            Yaklaşan / Aktif Kayıtlar
           </h5>
-          <ul className="mt-2 divide-y divide-brand-100 rounded-xl border border-brand-100 bg-white">
-            {reservations.map((r) => (
-              <li
-                key={r.id}
-                className="flex items-center justify-between gap-3 p-3 text-sm"
-              >
-                <div className="min-w-0">
-                  <p className="font-medium text-brand-900">{r.customer_name}</p>
-                  <p className="text-xs text-brand-600">
-                    {LONG_DATE.format(fromISO(r.start_date))} –{" "}
-                    {LONG_DATE.format(fromISO(r.end_date))}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(r.id)}
-                  disabled={pending}
-                  className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-60"
+          <ul className={`mt-2 ${adminUi.divide} rounded-xl border border-brand-100 bg-white dark:border-brand-700/50 dark:bg-brand-900/80`}>
+            {reservations.map((r) => {
+              const info = presentReservation({
+                ...r,
+                caravans: { name: caravanName }
+              });
+              return (
+                <li
+                  key={r.id}
+                  className="flex items-start justify-between gap-3 p-3 text-sm"
                 >
-                  🗑 Sil
-                </button>
-              </li>
-            ))}
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-500 dark:text-brand-300">
+                      {info.typeLabel}
+                    </p>
+                    <p className="font-semibold text-brand-900 dark:text-white">
+                      {info.guestName}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-brand-600 dark:text-brand-300">
+                      {info.dateRange}
+                    </p>
+                    <span
+                      className={`mt-2 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${info.statusCls}`}
+                    >
+                      {info.statusLabel}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(r.id)}
+                    disabled={pending}
+                    className="shrink-0 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:opacity-60 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200 dark:hover:bg-red-500/20"
+                  >
+                    🗑 Sil
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}

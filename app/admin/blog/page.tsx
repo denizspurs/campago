@@ -4,6 +4,7 @@ import { getBlogs, getRoadStoriesSectionEnabled } from "@/lib/queries";
 import BlogForm from "./BlogForm";
 import DeleteBlogButton from "./DeleteBlogButton";
 import RoadStoriesSectionCard from "./RoadStoriesSectionCard";
+import { adminUi } from "@/lib/admin-ui";
 
 export const metadata = {
   title: "Blog Yönetimi"
@@ -27,16 +28,11 @@ export default async function BlogYonetimPage() {
     <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Link
-            href="/admin"
-            className="text-sm text-brand-700 hover:text-brand-900"
-          >
+          <Link href="/admin" className={adminUi.backLink}>
             ← Panele dön
           </Link>
-          <h1 className="mt-1 text-3xl font-bold text-brand-900 sm:text-4xl">
-            Blog Yönetimi
-          </h1>
-          <p className="mt-2 text-sm text-brand-800/80">
+          <h1 className={adminUi.pageTitle}>Blog Yönetimi</h1>
+          <p className={adminUi.pageSubtitle}>
             Yeni yazı ekle, mevcut yazıları listeden sil. Tüm işlemler doğrudan Supabase
             <code className="mx-1 rounded bg-brand-50 px-1.5 py-0.5 text-xs">blogs</code>
             tablosunda çalışır.
@@ -56,20 +52,20 @@ export default async function BlogYonetimPage() {
           <BlogForm />
         </div>
 
-        <div className="lg:col-span-3 rounded-2xl border border-brand-100 bg-white p-6 shadow-sm">
+        <div className={`lg:col-span-3 ${adminUi.card}`}>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-brand-900">Mevcut Yazılar</h2>
-            <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
+            <h2 className={adminUi.heading}>Mevcut Yazılar</h2>
+            <span className={adminUi.badge}>
               {posts.length} yazı
             </span>
           </div>
 
           {posts.length === 0 ? (
-            <div className="grid place-items-center rounded-xl border border-dashed border-brand-200 p-10 text-center text-sm text-brand-700">
+            <div className={adminUi.emptyState}>
               Henüz yazı yok. Soldaki formla ilkini ekle.
             </div>
           ) : (
-            <ul className="divide-y divide-brand-100">
+            <ul className={adminUi.divide}>
               {posts.map((p) => {
                 const date = p.created_at ? DATE_FMT.format(new Date(p.created_at)) : "";
                 return (
@@ -101,10 +97,10 @@ export default async function BlogYonetimPage() {
                           {[p.read_time, date].filter(Boolean).join(" · ")}
                         </span>
                       </div>
-                      <h3 className="mt-1 truncate text-sm font-semibold text-brand-900 sm:text-base">
+                      <h3 className="mt-1 truncate text-sm font-semibold text-brand-900 dark:text-white sm:text-base">
                         {p.title}
                       </h3>
-                      <p className="mt-1 line-clamp-2 text-xs text-brand-800/80 sm:text-sm">
+                      <p className="mt-1 line-clamp-2 text-xs text-brand-800/80 dark:text-brand-200 sm:text-sm">
                         {p.excerpt}
                       </p>
                     </div>

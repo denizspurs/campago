@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isAllowedAdminEmail } from "@/lib/admin-allowlist";
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions };
 
@@ -58,6 +59,18 @@ export async function updateSession(request: NextRequest) {
 
     if (pathname.startsWith("/admin") && pathname !== "/admin/giris" && !user) {
       return adminLoginRedirect(request, pathname);
+    }
+
+    if (
+      pathname.startsWith("/admin") &&
+      pathname !== "/admin/giris" &&
+      user &&
+      !isAllowedAdminEmail(user.email)
+    ) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/admin/giris";
+      url.searchParams.set("error", "forbidden");
+      return NextResponse.redirect(url);
     }
 
     if (pathname === "/admin/giris" && user) {

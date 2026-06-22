@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { describeDbError, requireAdmin } from "@/lib/supabase/admin-auth";
+import { adminDeniedMessage, describeDbError, requireAdmin } from "@/lib/supabase/admin-auth";
 
 export type AdminActionState =
   | { status: "idle" }
@@ -20,7 +20,7 @@ export async function createTestimonial(
 ): Promise<AdminActionState> {
   const auth = await requireAdmin();
   if (!auth.ok) {
-    return { status: "error", message: "Oturum bulunamadı. Lütfen yeniden giriş yap." };
+    return { status: "error", message: adminDeniedMessage(auth.reason) };
   }
 
   const name = String(formData.get("name") ?? "").trim();
@@ -51,7 +51,7 @@ export async function createTestimonial(
 export async function deleteTestimonial(id: string): Promise<AdminActionState> {
   const auth = await requireAdmin();
   if (!auth.ok) {
-    return { status: "error", message: "Oturum bulunamadı. Lütfen yeniden giriş yap." };
+    return { status: "error", message: adminDeniedMessage(auth.reason) };
   }
 
   const { error } = await auth.supabase.from("testimonials").delete().eq("id", id);
